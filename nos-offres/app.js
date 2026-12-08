@@ -37,7 +37,7 @@ function lireCSV(texte) {
   return lignes.map(l => Object.fromEntries(tete.map((t, j) => [t, l[j] ?? ''])));
 }
 async function charger(chemin) {
-  const r = await fetch(chemin);
+  const r = await fetch(chemin, { cache: 'no-cache' });
   if (!r.ok) throw new Error(`${chemin} introuvable (${r.status})`);
   return lireCSV((await r.text()).replace(/^﻿/, ''));
 }
@@ -281,9 +281,9 @@ function rendreClermont(F) {
 
 (async () => {
   try {
-    const manuelles = await (await fetch('dates.json')).json();
+    const manuelles = await (await fetch('dates.json', { cache: 'no-cache' })).json();
     let auto = [];
-    try { const r = await fetch('dates_auto.json'); if (r.ok) auto = await r.json(); } catch (e) { /* pas encore de robot */ }
+    try { const r = await fetch('dates_auto.json', { cache: 'no-cache' }); if (r.ok) auto = await r.json(); } catch (e) { /* pas encore de robot */ }
     // Tous les fichiers en parallèle : relevés à la main + jours du robot.
     const lots = await Promise.all([
       ...manuelles.flatMap(d => [charger(`${DATA}offres_finales/offres_finales_${d}.csv`), charger(`${DATA}offres_ecartees/offres_ecartees_${d}.csv`)]),
@@ -305,7 +305,7 @@ function rendreClermont(F) {
     rendre();
     // France Travail : chargé après coup, pour que nos données s'affichent tout de suite.
     try {
-      FT = await (await fetch(`${DATA}resume.json`)).json();
+      FT = await (await fetch(`${DATA}resume.json`, { cache: 'no-cache' })).json();
       rendreFT(filtres());
     } catch (e) {
       document.getElementById('ft-sous').textContent = `Données France Travail indisponibles (${e.message}).`;
