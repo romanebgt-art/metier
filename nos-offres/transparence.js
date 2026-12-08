@@ -23,7 +23,30 @@ function barres(id, H, titre) {
       scales: { y: { beginAtZero: true, max: 100, title: { display: true, text: titre, color: css('--doux') }, ticks: { color: css('--doux') }, grid: { color: css('--trait') } },
                 x: { ticks: { color: css('--encre') }, grid: { display: false } } } } });
 }
-const ligneTest = H => `Chi² = ${fr(H.chi2)} ; ddl = ${H.ddl} ; ${pv(H.p)} ; V de Cramer = ${fr(H.V, 2)} (effet ${effetV(H.V, H.k)}) ; N = ${nf(H.N)} offres.`;
+// Boîtes à moustaches (TD 1 : le graphique d'une variable quantitative), dessinées en SVG.
+function quartile(v, q) { const p = (v.length - 1) * q, b = Math.floor(p); return v[b + 1] !== undefined ? v[b] + (p - b) * (v[b + 1] - v[b]) : v[b]; }
+function boites(id, niveaux) {
+  const lignes = []; niveaux.forEach(h => { lignes.push({ titre: NIV[h.niveau] + ' (CDI)' }); h.groupes.forEach(g => lignes.push({ g })); });
+  const tous = niveaux.flatMap(h => h.groupes.flatMap(g => g.valeurs)); const vmax = Math.ceil(Math.max(...tous) / 20000) * 20000;
+  const W = 640, G = 150, D = 20, H = 26, T = 22, haut = lignes.reduce((s, l) => s + (l.titre ? T : H), 0) + 34;
+  const x = v => G + (v / vmax) * (W - G - D);
+  let s = `<svg viewBox="0 0 ${W} ${haut}" width="100%" role="img" aria-label="Boîtes à moustaches des salaires affichés par canal" style="font:12px system-ui,sans-serif;display:block">`;
+  for (let v = 0; v <= vmax; v += 20000) s += `<line x1="${x(v)}" x2="${x(v)}" y1="0" y2="${haut - 28}" stroke="${css('--trait')}"/><text x="${x(v)}" y="${haut - 14}" text-anchor="middle" fill="${css('--doux')}">${v / 1000} k€</text>`;
+  let y = 0;
+  for (const l of lignes) {
+    if (l.titre) { s += `<text x="0" y="${y + 16}" font-weight="700" fill="${css('--encre')}">${l.titre}</text>`; y += T; continue; }
+    const g = l.g, v = g.valeurs, q1 = quartile(v, 0.25), me = quartile(v, 0.5), q3 = quartile(v, 0.75), e = 1.5 * (q3 - q1);
+    const bas = v.find(a => a >= q1 - e), hautM = [...v].reverse().find(a => a <= q3 + e), c = COUL[g.groupe](), m = y + H / 2;
+    s += `<text x="0" y="${m + 4}" fill="${css('--encre')}">${g.groupe === 'Welcome to the Jungle' ? 'WTTJ' : g.groupe} (n=${g.n})</text>`;
+    s += `<line x1="${x(bas)}" x2="${x(hautM)}" y1="${m}" y2="${m}" stroke="${c}"/><line x1="${x(bas)}" x2="${x(bas)}" y1="${m - 6}" y2="${m + 6}" stroke="${c}"/><line x1="${x(hautM)}" x2="${x(hautM)}" y1="${m - 6}" y2="${m + 6}" stroke="${c}"/>`;
+    s += `<rect x="${x(q1)}" y="${m - 8}" width="${Math.max(x(q3) - x(q1), 1)}" height="16" fill="${c}" fill-opacity="0.35" stroke="${c}"/><line x1="${x(me)}" x2="${x(me)}" y1="${m - 8}" y2="${m + 8}" stroke="${css('--encre')}" stroke-width="3"/>`;
+    v.filter(a => a < bas || a > hautM).forEach(a => { s += `<circle cx="${x(a)}" cy="${m}" r="3" fill="none" stroke="${c}"><title>${nf(a)} €</title></circle>`; });
+    s += `<title>${g.groupe} : médiane ${nf(me)} €, quartiles ${nf(q1)} € – ${nf(q3)} €, n = ${g.n}</title>`;
+    y += H;
+  }
+  $(id).innerHTML = s + '</svg>';
+}
+const ligneTest = H => `Chi² = ${fr(H.chi2)} ; ddl = ${H.ddl} ; ${pv(H.p)} ; V de Cramer = ${fr(H.V, 2)} (effet ${effetV(H.V, H.k)}) ; N = ${nf(H.N)} annonces, base du 08/12/2026.`;
 
 (async () => {
   let R;
@@ -72,11 +95,7 @@ const ligneTest = H => `Chi² = ${fr(H.chi2)} ; ddl = ${H.ddl} ; ${pv(H.p)} ; V 
   // H5
   const h5 = R.H5.filter(h => h.niveau !== 'tous'), tous = R.H5.find(h => h.niveau === 'tous');
   const canaux5 = [...new Set(R.H5.flatMap(h => h.groupes.map(g => g.groupe)))];
-  new Chart($('g-h5'), { type: 'bar', data: { labels: R.H5.map(h => NIV[h.niveau]),
-      datasets: canaux5.map(c => ({ label: c, backgroundColor: COUL[c](), data: R.H5.map(h => { const g = h.groupes.find(x => x.groupe === c); return g ? g.mediane : null; }) })) },
-    options: { responsive: true, maintainAspectRatio: false, animation: false,
-      plugins: { legend: { position: 'bottom', labels: { color: css('--encre') } }, tooltip: { callbacks: { label: c => { const g = R.H5[c.dataIndex].groupes.find(x => x.groupe === c.dataset.label); return g ? `${c.dataset.label} : médiane ${nf(g.mediane)} € (n=${g.n})` : ''; } } } },
-      scales: { y: { beginAtZero: true, title: { display: true, text: 'Salaire brut annuel médian (€)', color: css('--doux') }, ticks: { color: css('--doux') }, grid: { color: css('--trait') } }, x: { ticks: { color: css('--encre') }, grid: { display: false } } } } });
+  boites('g-h5', R.H5);
   $('tab-h5').innerHTML = `<tr><th>Niveau (CDI)</th><th>Effectifs</th><th class="n">ANOVA</th><th class="n">Levene</th><th>Welch deux à deux</th></tr>` +
     R.H5.map(h => `<tr><td>${NIV[h.niveau]}</td><td>${h.groupes.map(g => `${g.groupe === 'Welcome to the Jungle' ? 'WTTJ' : g.groupe} ${g.n}`).join('<br>')}</td>` +
       `<td class="n">F = ${fr(h.F)}<br>${pv(h.p)}<br>η² = ${fr(h.eta2, 3)}</td><td class="n">${pv(h.levene_p)}</td>` +
@@ -86,7 +105,7 @@ const ligneTest = H => `Chi² = ${fr(H.chi2)} ; ddl = ${H.ddl} ; ${pv(H.p)} ; V 
   const resp = R.H5.find(h => h.niveau === 'responsable'), w = resp && resp.groupes.find(g => g.groupe === 'Welcome to the Jungle');
   $('l-h5').innerHTML = `Tous niveaux confondus, le canal n'explique presque rien du salaire affiché (η² = ${fr(tous.eta2, 3)}, effet ${effetEta(tous.eta2)}, ${pv(tous.p)}). ` +
     (w ? `Chez les responsables, l'ANOVA est significative (${pv(resp.p)}, η² = ${fr(resp.eta2, 3)}, effet ${effetEta(resp.eta2)}) : Welcome to the Jungle semble mieux payer (médiane ${nf(w.mediane)} €). Mais cela repose sur <b>${w.n} offres seulement</b>, et aucune comparaison deux à deux ne passe le seuil de Bonferroni : on ne peut pas conclure.` : '') +
-    ` Les conditions de l'ANOVA sont vérifiées (test de Levene non significatif).`;
+    ` Les conditions de l'ANOVA sont vérifiées (test de Levene non significatif). Les 4 valeurs les plus extrêmes (moins de 20 000 € : sans doute des temps partiels ; plus de 120 000 €, dont une probable erreur de saisie à 228 000 €) ne changent pas la conclusion : sans elles, p = 0,12 et η² = 0,02.`;
 
   // Conclusion
   $('txt-conclusion').innerHTML = `

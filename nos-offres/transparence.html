@@ -20,6 +20,7 @@
 <main>
   <nav class="haut">
     <a href="index.html">← Nos offres</a>
+    <a href="dossier.html"><b>Le dossier rédigé</b></a>
     <a href="#h1">H1 Contrat</a><a href="#h2">H2 Salaire</a><a href="#h3">H3 Employeur</a><a href="#h4">H4 Niveau</a><a href="#h5">H5 Montant</a>
     <a href="#conclusion">Conclusion</a><a href="#limites">Limites</a>
   </nav>
@@ -56,7 +57,7 @@
 
   <h2 id="h5">H5. Quand le salaire est affiché, est-il le même d'un canal à l'autre ? <span id="b-h5"></span></h2>
   <div class="grille">
-    <div class="carte"><p class="hyp"><b>Hypothèse</b> : à niveau égal, le salaire affiché des CDI ne diffère pas selon le canal (afficher le salaire ne cache pas des salaires plus bas sur un site).</p><div class="zone"><canvas id="g-h5"></canvas></div><p class="note">Médiane du salaire brut annuel (milieu de la fourchette affichée), CDI seulement, canaux d'au moins 5 offres.</p></div>
+    <div class="carte"><p class="hyp"><b>Hypothèse</b> : à niveau égal, le salaire affiché des CDI ne diffère pas selon le canal (afficher le salaire ne cache pas des salaires plus bas sur un site).</p><div id="g-h5"></div><p class="note">Boîtes à moustaches du salaire brut annuel affiché (milieu de la fourchette), CDI seulement, canaux d'au moins 5 offres, base du 08/12/2026. La boîte va du 1<sup>er</sup> au 3<sup>e</sup> quartile, le trait épais est la médiane, les moustaches s'arrêtent à 1,5 fois l'écart interquartile ; les points isolés sont des valeurs extrêmes.</p></div>
     <div class="carte defile"><h3>ANOVA et comparaisons deux à deux (Welch)</h3><table id="tab-h5"></table><p class="lecture" id="l-h5"></p></div>
   </div>
 

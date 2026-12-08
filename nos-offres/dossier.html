@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dossier : transparence des annonces</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main { max-width: 860px; }
+  .doc p, .doc li { line-height: 1.65; }
+  .doc h2 { border-bottom: 1px solid var(--trait); padding-bottom: 6px; }
+  .doc h3 { font-size: 16px; margin: 22px 0 8px; }
+  .brouillon { background: #fff4e0; color: #6b4300; border-radius: 10px; padding: 10px 14px; margin: 0 0 18px; font-size: 14px; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .brouillon { background: #3b2a10; color: #ffd28a; } }
+  .encadre { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 14px 16px; margin: 14px 0; }
+  .doc table { margin: 10px 0 4px; }
+  .legende { font-size: 13px; color: var(--doux); margin: 2px 0 16px; }
+  .sommaire ol { margin: 6px 0 0; padding-left: 20px; } .sommaire li { margin: 2px 0; }
+  .a-faire { background: var(--surligne); border-radius: 4px; padding: 0 4px; }
+  figure { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 14px 16px; margin: 16px 0; }
+  figure .zone { height: 300px; }
+  figcaption { font-size: 14px; margin-top: 10px; }
+  figcaption b:first-child { color: var(--doux); }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<main class="doc">
+  <nav class="haut"><a href="index.html">← Nos offres</a><a href="transparence.html">Les résultats en graphiques</a></nav>
+
+  <p class="brouillon"><b>Premier jet, à relire et compléter par le groupe.</b> Les passages <span class="a-faire">surlignés</span> sont à remplir ou à vérifier. Tous les chiffres viennent de la base figée du 08/12/2026 (<code>data/analyse/</code>).</p>
+
+  <p class="sous">M1 Marketing Vente · IAE Clermont Auvergne · Analyse de données (V. Favarin) · Dossier de groupe · <span class="a-faire">noms des membres du groupe</span> · <span class="a-faire">date de rendu</span></p>
+  <h1>Que sait vraiment un candidat en marketing avant de postuler ?</h1>
+  <p class="sous" style="font-size:17px">La transparence des offres d'emploi en marketing selon leur canal de publication : France Travail, Welcome to the Jungle, Adzuna et La bonne alternance.</p>
+
+  <div class="encadre sommaire"><b>Sommaire</b>
+    <ol><li><a href="#intro">Introduction : une question de candidat</a></li><li><a href="#hypotheses">Hypothèses</a></li><li><a href="#donnees">Données : une base que nous avons fait grandir</a></li>
+      <li><a href="#methode">Méthode : variables et tests</a></li><li><a href="#resultats">Résultats</a></li><li><a href="#reco">Discussion et recommandations</a></li><li><a href="#limites">Limites</a></li><li><a href="#annexes">Annexes</a></li></ol></div>
+
+  <h2 id="intro">1. Introduction : une question de candidat</h2>
+  <p>En M1 Marketing Vente, nous cherchons tous une alternance ou un premier emploi. Pour cela, nous consultons plusieurs sites d'offres : France Travail, Welcome to the Jungle, des agrégateurs comme Adzuna, La bonne alternance pour les contrats en alternance. Nous avons constaté qu'une annonce ne donne pas toujours les informations utiles pour décider de postuler : le type de contrat, le salaire, ou même le nom de l'employeur.</p>
+  <p>Ce manque d'information a un coût pour le candidat : il postule « à l'aveugle », perd du temps sur des offres qui ne lui conviennent pas, et négocie moins bien. La question est aussi d'actualité : la <b>directive européenne 2023/970 sur la transparence des rémunérations</b>, que les États devaient transposer avant juin 2026, prévoit que le candidat reçoive une information sur la rémunération avant l'entretien. <span class="a-faire">Vérifier l'état de la transposition en France au moment du rendu.</span></p>
+  <p>Un premier constat montre l'enjeu localement. Selon l'enquête <b>Besoins en main-d'œuvre (BMO) 2026</b> de France Travail, les employeurs du bassin de Clermont-Ferrand prévoient <b>126 recrutements</b> en marketing et communication sur l'année, dont <b>43 %</b> jugés difficiles (et 74 recrutements d'assistants de communication, dont 73 % difficiles). Pourtant, le 25/11/2026, seules <b>3 offres</b> France Travail du Puy-de-Dôme avaient un intitulé réellement marketing ou communication, et aucune de nos annonces Welcome to the Jungle n'était à Clermont. Une grande partie des recrutements passe donc par d'autres voies que l'annonce, et quand annonce il y a, le candidat doit savoir où chercher et ce qu'il y trouvera.</p>
+  <figure><div class="zone"><canvas id="f1"></canvas></div>
+    <figcaption><b>Figure 1.</b> Projets de recrutement prévus en 2026 dans le bassin de Clermont-Ferrand, métiers du marketing, de la communication (en bleu) et de la vente (en gris). Lecture : les employeurs prévoient 74 recrutements d'assistants de communication. Source : BMO 2026, France Travail (<code>data/bmo_2026_marketing.csv</code>).</figcaption></figure>
+  <div class="encadre"><b>Problématique</b> : que sait vraiment un candidat en marketing avant de postuler, et cette information dépend-elle du canal sur lequel l'offre est publiée ?</div>
+  <p>Le dossier compare quatre canaux sur trois informations clés (contrat, salaire, employeur), en tenant compte du niveau du poste et de qui publie l'annonce, puis vérifie si les salaires affichés diffèrent d'un canal à l'autre.</p>
+
+  <h2 id="hypotheses">2. Hypothèses</h2>
+  <table>
+    <tr><th>Hypothèse</th><th>Pourquoi on l'attend</th></tr>
+    <tr><td><b>H1</b>. La part d'annonces qui précisent le type de contrat dépend du canal.</td><td>Les agrégateurs reprennent des annonces d'autres sites et ne contrôlent pas leur contenu ; France Travail impose un champ « contrat ».</td></tr>
+    <tr><td><b>H2</b>. La part d'annonces qui affichent un salaire dépend du canal, à niveau de poste égal.</td><td>Les canaux n'ont pas les mêmes règles de saisie ni les mêmes publics d'employeurs.</td></tr>
+    <tr><td><b>H3a</b>. La part d'annonces qui nomment l'employeur dépend du canal.<br><b>H3b</b>. Les annonces des cabinets de recrutement et agences d'intérim cachent plus souvent le salaire.</td><td>Certains canaux permettent les offres anonymes ; un intermédiaire peut vouloir garder la main sur la négociation.</td></tr>
+    <tr><td><b>H4</b>. Le salaire est moins souvent affiché pour les postes à responsabilité.</td><td>Plus le poste est élevé, plus le salaire se négocie au cas par cas.</td></tr>
+    <tr><td><b>H5</b>. À niveau égal, le salaire affiché des CDI ne diffère pas selon le canal.</td><td>Si un canal affichait des salaires plus bas, la transparence serait trompeuse ; on s'attend à un marché unique.</td></tr>
+  </table>
+
+  <h2 id="donnees">3. Données : une base que nous avons fait grandir</h2>
+  <p>Le cours fournit les offres France Travail de 23 métiers du marketing, collectées chaque matin par le robot du dépôt <code>VincentFavarin/metier</code>. Nous avons ajouté trois canaux et une source externe :</p>
+  <table>
+    <tr><th>Canal</th><th>Comment</th><th>Fréquence</th></tr>
+    <tr><td>France Travail</td><td>Robot du cours (API officielle), 17 codes ROME marketing et digital. Notre propre accès à l'API a été demandé et reste en attente de validation.</td><td>Chaque jour</td></tr>
+    <tr><td>Adzuna</td><td>Notre robot, API officielle d'Adzuna (recherche « marketing », France et autour de Clermont). Usage universitaire autorisé, source citée.</td><td>Chaque jour depuis le 26/11/2026</td></tr>
+    <tr><td>La bonne alternance</td><td>Notre robot, API de l'État (offres en alternance des mêmes 17 codes ROME).</td><td>Chaque jour depuis le 08/12/2026</td></tr>
+    <tr><td>Welcome to the Jungle</td><td>Relevé <b>à la main</b> (ses conditions d'utilisation interdisent les robots) : trois listes, « Emploi Marketing » (CDI), « Stage Marketing Digital », « Alternance Marketing Paris ».</td><td>29/09 et 06/10/2026</td></tr>
+    <tr><td>BMO 2026</td><td>Fichier open data de France Travail : projets de recrutement par métier et par bassin d'emploi.</td><td>Annuel</td></tr>
+  </table>
+  <p>Le robot tourne chaque jour par GitHub Actions et publie les offres sur notre site (<code>romanebgt-art.github.io/metier/nos-offres/</code>). Pour l'analyse, nous avons <b>figé la base au 08/12/2026</b> : les résultats ne changent plus, même si la collecte continue.</p>
+
+  <h3>Trace du nettoyage</h3>
+  <table>
+    <tr><th>Étape</th><th class="n">France Travail</th><th class="n">Adzuna</th><th class="n">La bonne alternance</th><th class="n">WTTJ</th><th class="n">Total</th></tr>
+    <tr><td>Annonces relevées</td><td class="n">1 904</td><td class="n">598</td><td class="n">141</td><td class="n">115</td><td class="n">2 758</td></tr>
+    <tr><td>− doublons (même intitulé, entreprise et lieu, ou même lien)</td><td class="n">37</td><td class="n">18</td><td class="n">2</td><td class="n">9*</td><td class="n">66</td></tr>
+    <tr><td>− hors marketing (intitulé sans lien avec un master Marketing Vente)</td><td class="n">949</td><td class="n">82</td><td class="n">31</td><td class="n">4</td><td class="n">1 066</td></tr>
+    <tr><td>− postes non salariés (indépendant, franchise)</td><td class="n">172</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">172</td></tr>
+    <tr class="total"><td>Base d'analyse</td><td class="n">746</td><td class="n">498</td><td class="n">108</td><td class="n">102</td><td class="n">1 454</td></tr>
+  </table>
+  <figure><div class="zone"><canvas id="f2"></canvas></div>
+    <figcaption><b>Figure 2.</b> Du relevé à la base d'analyse, par canal. Lecture : sur 1 904 annonces France Travail relevées, 746 sont gardées ; 949 sont écartées car leur intitulé n'est pas du marketing. Base du 08/12/2026 (WTTJ : relevés des 29/09 et 06/10).</figcaption></figure>
+  <p class="legende">* Pour WTTJ, 9 annonces étaient en ligne aux deux relevés : on garde la plus récente. Les annonces au contrat non précisé sont <b>gardées</b> dans la base, car c'est justement ce que mesure H1.</p>
+  <p>Point marquant : <b>la moitié des annonces France Travail classées dans des métiers marketing n'ont pas d'intitulé marketing</b> (949 sur 1 904), par exemple un médecin ou un chargé d'études en réseaux électriques rangés en « chargé d'études commerciales ». Le code métier choisi par l'employeur n'est pas fiable à lui seul : c'est pourquoi nous filtrons tous les canaux sur l'intitulé, avec la même règle.</p>
+
+  <h2 id="methode">4. Méthode : variables et tests</h2>
+  <p>L'unité d'analyse est l'<b>annonce</b> (pas le poste : une annonce peut proposer plusieurs postes). Les variables testées sont décrites en annexe A. Toutes sont qualitatives nominales (oui/non, canal, niveau), sauf le salaire, quantitatif.</p>
+  <table>
+    <tr><th>Question</th><th>Croisement</th><th>Test</th><th>Taille d'effet</th></tr>
+    <tr><td>H1 à H4</td><td>qualitatif × qualitatif</td><td>Chi² d'indépendance (condition : au moins 5 effectifs théoriques par case)</td><td>V de Cramer</td></tr>
+    <tr><td>H5</td><td>qualitatif (3 canaux) × quantitatif (salaire)</td><td>ANOVA, après test de Levene sur l'égalité des variances ; puis tests de Welch deux à deux avec correction de Bonferroni</td><td>êta² ; d de Cohen</td></tr>
+  </table>
+  <p>Le seuil est de 5 %. Avec plus de mille annonces, presque tout écart devient significatif : nous lisons donc d'abord la <b>taille de l'effet</b>, avec les seuils de Cohen (pour V, ils dépendent du nombre de modalités : avec deux colonnes, 0,10 petit, 0,30 moyen, 0,50 fort). Pour éviter de comparer un directeur à un assistant, H2 est testée <b>à niveau égal</b>, et H5 sur les seuls CDI, par niveau.</p>
+
+  <h2 id="resultats">5. Résultats</h2>
+  <p>Le tableau résume les cinq tests ; les figures 3 à 8 les détaillent ci-dessous (version interactive sur la page <a href="transparence.html">« Les résultats en graphiques »</a>).</p>
+  <table>
+    <tr><th>Hypothèse</th><th>Résultat</th><th class="n">Test</th><th>Verdict</th></tr>
+    <tr><td>H1 Contrat indiqué</td><td>France Travail 100 %, WTTJ 100 %, Adzuna <b>69 %</b></td><td class="n">χ² = 300,5 ; p &lt; 0,0001<br>V = 0,47 (moyen)</td><td>Confirmée</td></tr>
+    <tr><td>H2 Salaire affiché</td><td>France Travail 35 %, WTTJ 27 %, Adzuna 22 % ; à niveau égal : p = 0,07 (assistants), 0,14 (chargés), 0,43 (responsables)</td><td class="n">χ² = 19,0 ; p &lt; 0,0001<br>V = 0,13 (petit)</td><td>Non démontrée à niveau égal</td></tr>
+    <tr><td>H3a Employeur nommé</td><td>WTTJ 100 %, LBA 98 %, Adzuna 95 %, France Travail <b>73 %</b></td><td class="n">χ² = 145,5 ; p &lt; 0,0001<br>V = 0,32 (moyen)</td><td>Confirmée</td></tr>
+    <tr><td>H3b Salaire selon qui publie</td><td>Cabinets et intérim <b>54 %</b>, employeurs directs 26 %</td><td class="n">χ² = 53,4 ; p &lt; 0,0001<br>V = 0,21 (petit)</td><td>Rejetée : c'est l'inverse</td></tr>
+    <tr><td>H4 Salaire selon le niveau</td><td>Assistants <b>16 %</b>, chargés 37 %, responsables 36 %, directeurs 43 %</td><td class="n">χ² = 50,4 ; p &lt; 0,0001<br>V = 0,21 (petit)</td><td>Rejetée : c'est l'inverse</td></tr>
+    <tr><td>H5 Montant du salaire (CDI)</td><td>Médianes : France Travail 41 000 €, Adzuna 42 500 €, WTTJ 50 000 € (16 offres)</td><td class="n">F = 0,66 ; p = 0,52<br>êta² = 0,006 (négligeable)</td><td>Plutôt confirmée</td></tr>
+  </table>
+  <p class="legende">Tableau récapitulatif. N = 1 346 annonces pour H1 (La bonne alternance exclue), 1 190 pour H2 à H4 (annonces au contrat connu), 223 CDI avec salaire pour H5.</p>
+
+  <h3>5.1 Le contrat : Adzuna laisse un candidat sur trois dans le flou (H1)</h3>
+  <p>Sur Adzuna, <b>31 %</b> des annonces ne précisent ni CDI, ni CDD, ni stage, ni alternance, alors que le contrat est toujours indiqué sur France Travail (champ obligatoire) et sur Welcome to the Jungle. L'effet est moyen, proche de fort (V = 0,47). Un agrégateur reprend des annonces écrites ailleurs, sans les compléter.</p>
+  <figure><div class="zone"><canvas id="f3"></canvas></div>
+    <figcaption><b>Figure 3.</b> Part des annonces qui précisent le type de contrat, par canal. Lecture : 69 % des 498 annonces Adzuna précisent le contrat. χ² = 300,5 ; p &lt; 0,0001 ; V = 0,47. N = 1 346 annonces, base du 08/12/2026.</figcaption></figure>
+
+  <h3>5.2 Le salaire : un écart entre canaux… qui vient du type de postes (H2)</h3>
+  <p>Tous niveaux confondus, France Travail affiche plus souvent le salaire (35 %) qu'Adzuna (22 %), mais l'effet est petit (V = 0,13). Surtout, <b>à niveau de poste égal, la différence n'est plus significative</b>. L'écart global vient donc de la composition des annonces : Adzuna publie davantage d'offres d'assistants, qui affichent rarement leur rémunération (voir H4). Comparer les canaux sans tenir compte du niveau aurait conduit à une conclusion fausse.</p>
+  <figure><div class="zone"><canvas id="f4"></canvas></div>
+    <figcaption><b>Figure 4.</b> Part des annonces qui affichent un salaire, par canal et par niveau de poste. Lecture : chez les responsables, 41 % des annonces Adzuna affichent un salaire, contre 35 % sur France Travail ; à niveau égal, aucun écart n'est significatif (p = 0,07 ; 0,14 ; 0,43). N = 1 190 annonces au contrat connu, base du 08/12/2026.</figcaption></figure>
+
+  <h3>5.3 L'employeur : France Travail, le seul canal où une annonce sur quatre est anonyme (H3)</h3>
+  <p><b>27 %</b> des annonces France Travail ne nomment pas l'employeur, contre moins de 5 % sur les autres canaux (V = 0,32, effet moyen). Le canal le plus transparent sur le contrat et le salaire est donc le moins transparent sur l'identité du recruteur. Contrairement à notre hypothèse, les annonces des cabinets de recrutement et des agences d'intérim affichent <b>plus souvent</b> le salaire (54 % contre 26 %, V = 0,21) : l'intermédiaire publie souvent une grille ou un taux horaire, quand l'entreprise préfère négocier.</p>
+  <div class="grille">
+    <figure><div class="zone"><canvas id="f5"></canvas></div>
+      <figcaption><b>Figure 5.</b> Part des annonces qui nomment l'employeur. Lecture : 73 % des 746 annonces France Travail nomment l'employeur. χ² = 145,5 ; p &lt; 0,0001 ; V = 0,32. N = 1 454.</figcaption></figure>
+    <figure><div class="zone"><canvas id="f6"></canvas></div>
+      <figcaption><b>Figure 6.</b> Part des annonces qui affichent un salaire, selon qui publie. Lecture : 54 % des annonces de cabinets ou d'intérim affichent un salaire. χ² = 53,4 ; p &lt; 0,0001 ; V = 0,21. N = 1 190.</figcaption></figure>
+  </div>
+
+  <h3>5.4 Le niveau du poste : ce sont les petits postes qui cachent le salaire (H4)</h3>
+  <p>Contrairement à notre hypothèse, ce ne sont pas les postes à responsabilité qui cachent le plus la rémunération : seulement <b>16 %</b> des annonces d'assistants (y compris stages et alternances) l'affichent, contre 36 à 43 % pour les chargés, responsables et directeurs (V = 0,21). Pour un étudiant qui cherche une alternance ou un premier poste, c'est le cas le moins favorable.</p>
+  <figure><div class="zone"><canvas id="f7"></canvas></div>
+    <figcaption><b>Figure 7.</b> Part des annonces qui affichent un salaire, selon le niveau du poste (de l'assistant au directeur). Lecture : 16 % des 362 annonces d'assistants affichent un salaire. χ² = 50,4 ; p &lt; 0,0001 ; V = 0,21. N = 1 105, base du 08/12/2026.</figcaption></figure>
+  <p> <span class="a-faire">Piste d'explication à discuter : pour un stage ou une alternance, la rémunération suit souvent une grille légale, que l'employeur juge inutile d'écrire.</span></p>
+
+  <h3>5.5 Quand il est affiché, le salaire est comparable d'un canal à l'autre (H5)</h3>
+  <p>Sur 223 CDI avec salaire, le canal n'explique presque rien du montant affiché (êta² = 0,006 ; p = 0,52). Les conditions de l'ANOVA sont vérifiées (Levene : p = 0,28). Chez les responsables, l'ANOVA est significative (p = 0,02, êta² = 0,064) : Welcome to the Jungle semble mieux payer (médiane 60 000 €). Mais cela repose sur 7 annonces, et aucune comparaison deux à deux ne passe le seuil de Bonferroni (0,05 / 3 = 0,017) : on ne peut pas conclure. Afficher ou non le salaire ne cache pas, sur un canal, des salaires plus bas.</p>
+  <figure><div id="f8"></div>
+    <figcaption><b>Figure 8.</b> Salaire brut annuel affiché des CDI, par canal et par niveau (boîtes à moustaches : de Q1 à Q3, trait épais = médiane, moustaches à 1,5 écart interquartile, cercles = valeurs extrêmes). Lecture : la moitié des 163 CDI France Travail avec salaire proposent moins de 41 000 €. ANOVA tous niveaux : F = 0,66 ; p = 0,52 ; η² = 0,006. N = 223 CDI, base du 08/12/2026.</figcaption></figure>
+  <p>La boîte à moustaches fait apparaître des valeurs extrêmes sur France Travail, dont 4 très éloignées : 12 000 € et 18 000 € par an (sans doute des temps partiels), 130 000 € (un directeur marketing de groupe) et 228 000 € pour un consultant (probable erreur de saisie). Nous les avons gardées, mais vérifié qu'elles ne changent pas la conclusion : sans elles, p = 0,12 et êta² = 0,02.</p>
+
+  <h2 id="reco">6. Discussion et recommandations</h2>
+  <p><b>Réponse à la problématique.</b> Avant de postuler, un candidat en marketing n'en sait pas autant d'un canal à l'autre, et aucun canal n'est transparent sur tout : France Travail donne le contrat et plus souvent le salaire mais cache souvent l'employeur ; Adzuna laisse souvent le contrat flou ; Welcome to the Jungle est le plus complet mais tourné vers Paris (55 % de ses annonces). À niveau égal, le canal pèse peu sur l'affichage du salaire : ce qui compte le plus, c'est <b>le niveau du poste</b> et <b>qui publie</b>.</p>
+  <h3>Pour les candidats (et pour notre promotion)</h3>
+  <ul>
+    <li>Ne pas se fier à un seul canal : croiser Welcome to the Jungle (employeur et contrat clairs) et France Travail (salaire plus souvent affiché, offres en région).</li>
+    <li>Sur un agrégateur comme Adzuna, ouvrir l'annonce d'origine avant de postuler : un tiers ne dit pas le contrat.</li>
+    <li>Pour une alternance ou un premier poste, demander la rémunération dès le premier échange : c'est là qu'elle manque le plus.</li>
+  </ul>
+  <h3>Pour les plateformes</h3>
+  <ul>
+    <li>Rendre le type de contrat obligatoire, comme France Travail, sur les agrégateurs.</li>
+    <li>Limiter les offres anonymes, ou au moins afficher le secteur et la taille de l'entreprise.</li>
+  </ul>
+  <h3>Pour les employeurs</h3>
+  <ul>
+    <li>Afficher la rémunération, y compris pour les stages et les alternances : les intermédiaires montrent que c'est possible (54 %), et la directive européenne va dans ce sens.</li>
+  </ul>
+
+  <h2 id="limites">7. Limites</h2>
+  <ul>
+    <li><b>Adzuna</b> : l'API ne donne qu'un extrait d'environ 500 caractères ; un contrat écrit plus loin nous échappe, et le « contrat non précisé » est peut-être surestimé. Notre lecture à la main des annonces complètes, le 29/09, allait dans le même sens (56 % de contrats non précisés).</li>
+    <li><b>Welcome to the Jungle</b> : 102 annonces relevées deux mois plus tôt, sur trois listes que nous avons choisies (dont une limitée à Paris). Ses parts reflètent en partie notre choix de pages.</li>
+    <li><b>La bonne alternance</b> : exclue des tests sur le contrat et le salaire (contrat toujours « alternance », salaire non relevé par notre robot).</li>
+    <li><b>France Travail</b> : collecte par codes ROME (robot du cours), pas par mot-clé ; l'API ne renvoie que les offres actives à la date du relevé.</li>
+    <li><b>Repérages automatiques</b> : le niveau est lu dans l'intitulé (règle du cours) ; « cabinet ou intérim » et « employeur nommé » sont repérés par mots-clés. <span class="a-faire">Vérification à la main d'un échantillon de 30 annonces : à faire et à résumer ici.</span></li>
+    <li><b>Une photo à une date</b> : la base est figée au 08/12/2026 ; une période de fêtes peut modifier le type d'annonces publiées.</li>
+    <li><b>BMO</b> : elle compte des projets de recrutement sur l'année, et les offres sont un stock à une date ; la comparaison donne un ordre de grandeur, pas un taux.</li>
+  </ul>
+
+  <h2 id="annexes">Annexes</h2>
+  <h3>A. Dictionnaire des variables (<code>data/analyse/transparence_base_2026-12-08.csv</code>)</h3>
+  <table>
+    <tr><th>Variable</th><th>Nature</th><th>Définition</th></tr>
+    <tr><td>canal</td><td>qualitative nominale</td><td>France Travail, Welcome to the Jungle, Adzuna, La bonne alternance</td></tr>
+    <tr><td>niveau</td><td>qualitative ordinale</td><td>assistant, chargé, responsable, directeur, autre ; lu dans l'intitulé (règle du cours, dans cet ordre de priorité : directeur, responsable, assistant, chargé)</td></tr>
+    <tr><td>contrat</td><td>qualitative nominale</td><td>CDI, CDD, intérim, stage, alternance… ou « non précisé »</td></tr>
+    <tr><td>contrat_indique</td><td>binaire (0/1)</td><td>1 si le type de contrat est indiqué dans l'annonce</td></tr>
+    <tr><td>salaire_affiche</td><td>binaire (0/1)</td><td>1 si un salaire chiffré est affiché ; vide si le contrat n'est pas connu</td></tr>
+    <tr><td>salaire_annuel</td><td>quantitative</td><td>milieu de la fourchette, en € brut annuel (mensuel × 12, horaire × 1 607 h) ; hors stages</td></tr>
+    <tr><td>employeur_nomme</td><td>binaire (0/1)</td><td>1 si le nom de l'entreprise est donné (ni vide, ni « confidentiel »)</td></tr>
+    <tr><td>intermediaire</td><td>binaire (0/1)</td><td>1 si l'annonce est publiée par un cabinet de recrutement ou une agence d'intérim (mots-clés dans le nom)</td></tr>
+    <tr><td>paris</td><td>binaire (0/1)</td><td>1 si le lieu est Paris (75)</td></tr>
+  </table>
+  <h3>B. Fichiers et reproductibilité</h3>
+  <ul>
+    <li>Base figée : <code>data/analyse/transparence_base_2026-12-08.csv</code> ; résultats des tests : <code>data/analyse/transparence_resultats.json</code>.</li>
+    <li>Collecte quotidienne : <code>scripts/nos_canaux.py</code> et <code>.github/workflows/nos-canaux.yml</code> ; relevés Welcome to the Jungle : <code>data/offres_finales/</code> et <code>data/offres_ecartees/</code>.</li>
+    <li>BMO : <code>data/bmo_2026_marketing.csv</code>.</li>
+    <li>Outils : GitHub et GitHub Actions pour la collecte ; calculs vérifiés avec un assistant IA (Claude Code), conformément au cours. <span class="a-faire">Préciser qui a fait quoi dans le groupe.</span></li>
+  </ul>
+  <footer>Dépôt : github.com/romanebgt-art/metier · Sources : France Travail (robot du cours, V. Favarin), The Adzuna API, La bonne alternance (API de l'État), Welcome to the Jungle (relevé à la main), BMO 2026 (France Travail).</footer>
+</main>
+<script src="dossier.js"></script>
+</body>
+</html>
