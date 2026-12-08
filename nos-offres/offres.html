@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les offres du jour</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header class="entete"><a class="marque" href="index.html">Veille marketing · M1 IAE Clermont</a>
+    <nav><a href="index.html">Accueil</a><a href="offres.html" aria-current="page">Les offres du jour</a><a href="transparence.html">Les résultats</a><a href="dossier.html">Le dossier</a><a href="../index.html">Site du prof ↗</a></nav></header>
+  <nav class="haut">
+    <a href="#chiffres">En chiffres</a>
+    <a href="#nettoyage">Nettoyage</a>
+    <a href="#contrats">Contrats</a>
+    <a href="#salaires">Salaires</a>
+    <a href="#lieux">Où</a>
+    <a href="#evolution">Évolution</a>
+    <a href="#france-travail">Comparer avec France Travail</a>
+    <a href="#clermont">Clermont : prévu / publié</a>
+    <a href="#offres">Toutes les offres</a>
+    <a href="#methode">Méthode et limites</a>
+  </nav>
+
+  <h1>Les offres du jour : quatre canaux suivis</h1>
+  <p class="sous">Chaque matin, notre robot (une Action GitHub) récupère les offres marketing d'<b>Adzuna</b>, de <b>La bonne alternance</b> et de <b>France Travail</b> par leurs API officielles. <b>Welcome to the Jungle</b> reste relevé à la main, car ses conditions d'utilisation interdisent les robots. Groupe M1 Marketing Vente, IAE Clermont Auvergne, en complément des données France Travail du prof.</p>
+
+  <div class="barre">
+    <label>Date du relevé <select id="f-date"></select></label>
+    <label>Canal <select id="f-canal"><option value="">Tous les canaux</option></select></label>
+    <label>Contrat <select id="f-contrat"><option value="">Tous</option></select></label>
+  </div>
+  <div id="erreur"></div>
+
+  <h2 id="chiffres">En chiffres</h2>
+  <div class="chiffres" id="tuiles"></div>
+
+  <h2 id="nettoyage">Du relevé à l'analyse <small>— la trace de nettoyage</small></h2>
+  <div class="grille">
+    <div class="carte defile"><h3>Ce qu'on a retiré, et pourquoi</h3><table id="t-nettoyage"></table>
+      <p class="note">Les offres retirées ne sont pas effacées : elles sont listées une par une dans <code>data/offres_ecartees/</code>, avec leur raison.</p></div>
+    <div class="carte"><h3>Offres retenues et écartées, par canal</h3><div class="zone"><canvas id="g-retenues"></canvas></div><p class="lecture" id="l-retenues"></p></div>
+  </div>
+
+  <h2 id="contrats">Quels contrats ?</h2>
+  <div class="grille">
+    <div class="carte"><h3>Type de contrat des offres retenues</h3><div class="zone"><canvas id="g-contrats"></canvas></div><p class="lecture" id="l-contrats"></p></div>
+    <div class="carte"><h3>Le contrat est-il indiqué ? <small>— toutes les offres relevées</small></h3><div class="zone"><canvas id="g-connu"></canvas></div><p class="lecture" id="l-connu"></p></div>
+  </div>
+
+  <h2 id="salaires">Ce que ça paie <small>— quand c'est affiché</small></h2>
+  <div class="grille">
+    <div class="carte defile"><h3>Salaires et gratifications affichés</h3><table id="t-salaires"></table>
+      <p class="note">Milieu de la fourchette affichée. Les stages sont en € par mois (gratification), les autres contrats en € brut par an : on ne les mélange pas.</p></div>
+    <div class="carte"><h3>Part des offres qui affichent un salaire</h3><div class="zone"><canvas id="g-salaire-affiche"></canvas></div><p class="lecture" id="l-salaire"></p></div>
+  </div>
+
+  <h2 id="lieux">Où sont les offres, et qui recrute</h2>
+  <div class="grille">
+    <div class="carte"><h3>Les 10 villes les plus citées</h3><div class="zone haute"><canvas id="g-villes"></canvas></div><p class="lecture" id="l-villes"></p></div>
+    <div class="carte"><h3>Les entreprises qui publient le plus <small>— au moins 2 offres</small></h3><div class="zone haute"><canvas id="g-entreprises"></canvas></div></div>
+  </div>
+
+  <h2 id="evolution">D'un relevé à l'autre</h2>
+  <div class="grille">
+    <div class="carte"><h3>Offres retenues par date et par contrat</h3><div class="zone"><canvas id="g-evolution"></canvas></div><p class="lecture" id="l-evolution"></p></div>
+    <div class="carte defile"><h3>Offres toujours en ligne d'un relevé à l'autre</h3><table id="t-persistantes"></table></div>
+  </div>
+
+  <h2 id="france-travail">Comparer avec France Travail <small>— les données du prof</small></h2>
+  <p class="sous" id="ft-sous">Chargement des données France Travail…</p>
+  <div class="barre">
+    <label>Métiers France Travail <select id="f-groupe">
+      <option value="Marketing,Digital">Marketing + Digital (les plus proches du master)</option>
+      <option value="Marketing">Marketing seulement</option>
+      <option value="Digital">Digital seulement</option>
+      <option value="Marketing,Digital,Frontière">Les 23 métiers suivis par le prof</option>
+    </select></label>
+  </div>
+  <div class="carte defile" style="margin-top:16px"><h3>Les canaux côte à côte</h3><table id="t-comparaison"></table>
+    <p class="note" id="n-comparaison"></p></div>
+  <div class="grille" style="margin-top:16px">
+    <div class="carte"><h3>France Travail : type de contrat</h3><div class="zone"><canvas id="g-ft-contrats"></canvas></div><p class="lecture" id="l-ft-contrats"></p></div>
+    <div class="carte"><h3>France Travail : les 10 départements qui ont le plus d'offres</h3><div class="zone"><canvas id="g-ft-dep"></canvas></div><p class="lecture" id="l-ft-dep"></p></div>
+  </div>
+
+  <h2 id="clermont">Clermont : ce que les employeurs prévoient, ce qui est publié <small>— enquête BMO 2026</small></h2>
+  <p class="sous">L'enquête <b>Besoins en main-d'œuvre (BMO) 2026</b> de France Travail demande aux employeurs combien de personnes ils comptent recruter dans l'année, métier par métier. On met ces intentions face aux offres réellement en ligne dans le Puy-de-Dôme sur chacun des trois sites.</p>
+  <div class="grille">
+    <div class="carte defile"><h3>Projets de recrutement 2026 <small>— métiers marketing, communication et vente</small></h3><table id="t-bmo"></table>
+      <p class="note">Source : BMO 2026, fichier open data de France Travail (<code>data/bmo_2026_marketing.csv</code>). « Difficiles » = projets que l'employeur juge difficiles à pourvoir.</p></div>
+    <div class="carte"><h3>Marketing et communication à Clermont : prévu contre publié</h3><table id="t-prevu"></table><p class="lecture" id="l-prevu"></p></div>
+  </div>
+  <div class="carte defile" style="margin-top:16px"><h3>Les offres France Travail du Puy-de-Dôme classées dans les métiers du prof</h3><table id="t-ft63"></table>
+    <p class="note" id="n-ft63"></p></div>
+
+  <h2 id="offres">Toutes les offres retenues</h2>
+  <div class="carte">
+    <label>Rechercher <input type="search" id="f-texte" placeholder="intitulé, entreprise, ville…"></label>
+    <p class="compte" id="compte"></p>
+    <div class="defile"><table id="t-offres"></table></div>
+  </div>
+
+  <h2 id="methode">Méthode et limites</h2>
+  <div class="carte">
+    <h3>Comment les offres ont été relevées</h3>
+    <ul class="limites">
+      <li><b>Notre robot, chaque matin</b> (<code>scripts/nos_canaux.py</code>, lancé par <code>.github/workflows/nos-canaux.yml</code>), uniquement par des API officielles :
+        <b>Adzuna</b> (recherche « marketing » en France, 500 offres maximum, et autour de Clermont-Ferrand),
+        <b>La bonne alternance</b> (API de l'État, offres en alternance des 17 codes ROME marketing et digital du prof),
+        <b>France Travail</b> : tant que notre accès à l'API n'est pas validé par France Travail, on reprend les offres collectées chaque jour par <b>le robot du prof</b> (API France Travail, mêmes 17 codes ROME marketing et digital). Une fois l'accès validé, notre robot cherchera lui-même par mot-clé « marketing » (1 150 offres maximum par jour).
+        Les mêmes règles d'écart qu'à la main sont appliquées automatiquement, et l'intitulé doit parler de marketing ou de communication. La page charge les 7 derniers jours ; les jours plus anciens restent dans <code>data/auto/</code>.</li>
+      <li><b>Welcome to the Jungle, à la main, sans compte</b>, sur les pages publiques, en refusant les cookies non essentiels. Pas de robot : le site n'a pas d'accès officiel, et ses conditions d'utilisation interdisent tout script, robot ou extension de navigateur qui extrait ses données.</li>
+      <li><b>Welcome to the Jungle</b> : 1<sup>re</sup> page de trois listes — « Emploi Marketing » (la page n'affiche que des CDI), « Stage Marketing Digital » (France entière) et « Alternance Marketing Paris » (Paris et 20 km autour : il n'existe pas de page Clermont).</li>
+      <li><b>Adzuna</b> : 1<sup>re</sup> page de la recherche « marketing » en France et autour de Clermont-Ferrand. Chaque annonce a été ouverte pour lire le contrat écrit dans le texte.</li>
+      <li><b>Règles d'écart</b> : contrat non précisé dans l'annonce, formation au lieu d'un emploi, poste non salarié, doublon, ou poste sans lien avec un master Marketing Vente (les postes de vente sont gardés s'ils visent un bac+3 ou plus, ou une formation en marketing ou commerce).</li>
+    </ul>
+    <h3>Ce que ces chiffres ne disent pas</h3>
+    <ul class="limites">
+      <li>Ce sont des <b>photos à une date</b>, sur quelques dizaines d'offres : un échantillon, pas un recensement (Adzuna annonce plus de 8 000 offres marketing).</li>
+      <li>Les trois listes Welcome to the Jungle n'ont <b>pas le même périmètre</b> (CDI France, stages France, alternances Paris) : on ne compare pas les contrats entre eux comme s'ils venaient d'une même liste.</li>
+      <li>Le 29/09, seules <b>15 des 20</b> offres de la page CDI ont été relevées (lecture de la page tronquée) : les deux dates ne sont pas parfaitement comparables pour les CDI.</li>
+      <li>Adzuna est un agrégateur : il reprend des offres d'autres sites, parfois en double, et son étiquette de contrat est parfois fausse. Les salaires qu'Adzuna <i>estime</i> lui-même ne sont pas comptés comme affichés.</li>
+      <li>Les canaux se recoupent : La bonne alternance et Adzuna reprennent une partie des offres de France Travail. Une même offre peut donc apparaître sur plusieurs canaux. On compare les parts d'un canal à l'autre, on n'additionne pas les volumes.</li>
+      <li>Chaque jour du robot est une photo du stock d'offres en ligne : la même offre revient d'un jour à l'autre. Sur « Toutes les dates », une offre est comptée une fois par jour où elle est en ligne.</li>
+      <li>Peu d'offres affichent un salaire : les moyennes reposent sur de petits effectifs (indiqués à chaque fois).</li>
+      <li><b>BMO contre offres en ligne</b> : la BMO compte des <b>projets sur toute l'année 2026</b> (y compris ceux pourvus sans annonce : réseau, candidatures spontanées, cabinets), les offres sont un <b>stock à une date</b>. L'écart donne un ordre de grandeur, pas un « taux de publication ». Les familles BMO (nomenclature FAP) ne correspondent pas exactement aux codes ROME du prof. Les cases secrètes de la BMO (« * », trop peu de réponses) ne sont pas comptées.</li>
+      <li>La comparaison avec France Travail met face à face <b>toutes</b> les offres actives des métiers suivis par le prof (plusieurs milliers, mises à jour chaque jour par son robot) et <b>nos échantillons</b> de quelques dizaines d'offres : les pourcentages se comparent, pas les volumes.</li>
+    </ul>
+  </div>
+
+  <footer>Données : <code>data/offres_finales/</code> et <code>data/offres_ecartees/</code> (nos relevés à la main), <code>data/auto/</code> (notre robot : offres d'emploi <a href="https://www.adzuna.fr" target="_blank" rel="noopener">The Adzuna API</a>, <a href="https://labonnealternance.apprentissage.beta.gouv.fr" target="_blank" rel="noopener">La bonne alternance</a>, <a href="https://francetravail.io" target="_blank" rel="noopener">API France Travail</a>), et <code>data/resume.json</code> (France Travail, collecté chaque jour par le robot du prof, V. Favarin). Graphiques recalculés dans votre navigateur à partir de ces fichiers.</footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

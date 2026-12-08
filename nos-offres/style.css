@@ -45,3 +45,18 @@ tr.total td { font-weight: 700; }
 ul.limites li { margin: 6px 0; }
 footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--trait); font-size: 13px; color: var(--doux); }
 .erreur { background: #fde8e8; color: #8a1c1c; border-radius: 8px; padding: 10px 12px; }
+
+/* En-tête commun aux quatre pages */
+.entete { position: sticky; top: 0; z-index: 10; background: var(--fond); border-bottom: 1px solid var(--trait); margin: -24px -16px 20px; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+.entete .marque { font-weight: 700; color: var(--encre); text-decoration: none; margin-right: auto; }
+.entete nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.entete nav a { text-decoration: none; color: var(--doux); padding: 5px 11px; border-radius: 999px; font-size: 14px; }
+.entete nav a:hover { color: var(--encre); background: var(--carte); }
+.entete nav a[aria-current="page"] { color: var(--encre); background: var(--carte); border: 1px solid var(--trait); font-weight: 600; }
+nav.haut::before { content: "Sur cette page :"; color: var(--doux); }
+.cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 14px; margin: 16px 0; }
+a.carte-lien { display: block; text-decoration: none; color: var(--encre); background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 16px; }
+a.carte-lien:hover { border-color: var(--bleu); }
+a.carte-lien .num { color: var(--bleu); font-weight: 700; font-size: 13px; }
+a.carte-lien h3 { margin: 4px 0 6px; font-size: 17px; }
+a.carte-lien p { margin: 0; color: var(--doux); font-size: 14px; }
