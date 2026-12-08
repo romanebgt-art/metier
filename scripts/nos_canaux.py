@@ -342,7 +342,8 @@ def main():
         print(f"  {c:22s} {r + e:5d} relevées, {r:5d} retenues, {e:5d} écartées")
     print(f"\n{aujourdhui} : {len(retenues)} offres retenues, {len(ecartees)} écartées. Jours affichés : {', '.join(auto)}")
     if echecs:
-        sys.exit(f"Canal(aux) en échec : {', '.join(echecs)} (les autres sont enregistrés).")
+        # Avertissement (jaune sur GitHub) au lieu d'un échec (rouge + e-mail) : les autres canaux sont enregistrés.
+        print(f"::warning::Canal(aux) en échec : {', '.join(echecs)} (les autres sont enregistrés).")
 
 
 if __name__ == "__main__":
