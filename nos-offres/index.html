@@ -109,7 +109,7 @@
       <li><b>Notre robot, chaque matin</b> (<code>scripts/nos_canaux.py</code>, lancé par <code>.github/workflows/nos-canaux.yml</code>), uniquement par des API officielles :
         <b>Adzuna</b> (recherche « marketing » en France, 500 offres maximum, et autour de Clermont-Ferrand),
         <b>La bonne alternance</b> (API de l'État, offres en alternance des 17 codes ROME marketing et digital du prof),
-        <b>France Travail</b> (mot-clé « marketing », 1 150 offres maximum par jour ; le robot du prof, lui, cherche par code ROME).
+        <b>France Travail</b> : tant que notre accès à l'API n'est pas validé par France Travail, on reprend les offres collectées chaque jour par <b>le robot du prof</b> (API France Travail, mêmes 17 codes ROME marketing et digital). Une fois l'accès validé, notre robot cherchera lui-même par mot-clé « marketing » (1 150 offres maximum par jour).
         Les mêmes règles d'écart qu'à la main sont appliquées automatiquement, et l'intitulé doit parler de marketing ou de communication. La page charge les 7 derniers jours ; les jours plus anciens restent dans <code>data/auto/</code>.</li>
       <li><b>Welcome to the Jungle, à la main, sans compte</b>, sur les pages publiques, en refusant les cookies non essentiels. Pas de robot : le site n'a pas d'accès officiel, et ses conditions d'utilisation interdisent tout script, robot ou extension de navigateur qui extrait ses données.</li>
       <li><b>Welcome to the Jungle</b> : 1<sup>re</sup> page de trois listes — « Emploi Marketing » (la page n'affiche que des CDI), « Stage Marketing Digital » (France entière) et « Alternance Marketing Paris » (Paris et 20 km autour : il n'existe pas de page Clermont).</li>

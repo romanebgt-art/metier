@@ -208,7 +208,10 @@ function rendreFT(F) {
     medCDI: mediane(cdiFT.map(ftMilieu)), nCDI: cdiFT.filter(o => o.smin != null).length,
     cdi: pct(cdiFT.length, X.length), alt: pct(X.filter(o => ftContrat(o) === 'Alternance').length, X.length),
     stage: 0, paris: pct(X.filter(o => o.dep === '75').length, X.length), pdd: X.filter(o => o.dep === '63').length };
-  const nos = CANAUX.map(c => [c, col(c)]).filter(([, v]) => v.rel > 0);   // seulement les canaux relevés à cette date
+  // Tant que notre accès à l'API France Travail n'est pas validé, notre canal « France Travail » est une copie
+  // du robot du prof : il est déjà dans la 1re colonne, on ne le répète pas.
+  const ftCopie = RET.some(o => o.canal === 'France Travail' && /robot du prof/i.test(o.page_ou_recherche) && (!F.date || o.date_collecte === F.date));
+  const nos = CANAUX.filter(c => !(c === 'France Travail' && ftCopie)).map(c => [c, col(c)]).filter(([, v]) => v.rel > 0);   // seulement les canaux relevés à cette date
   const lignes = [
     ['Offres analysées', c => nf(c.n)],
     ['Contrat indiqué', c => c.connu + ' %'],
