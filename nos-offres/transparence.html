@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transparence des annonces</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="style.css">
+<style>
+  .verdict { display: inline-block; font-size: 13px; font-weight: 600; padding: 2px 10px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
+  .v-oui { background: #e3f5ea; color: #17643a; } .v-non { background: #fdecea; color: #9b2c2c; } .v-nuance { background: #fff4e0; color: #8a5300; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .v-oui { background: #173826; color: #7ee2a8; } :root:not([data-theme="light"]) .v-non { background: #3d1c1c; color: #ff9b9b; } :root:not([data-theme="light"]) .v-nuance { background: #3b2a10; color: #ffc46b; } }
+  .test { font-size: 13px; color: var(--doux); font-variant-numeric: tabular-nums; margin: 8px 0 0; }
+  .hyp { font-size: 15px; margin: 0 0 4px; }
+  .question { font-size: 18px; line-height: 1.4; background: var(--carte); border-left: 4px solid var(--bleu); border-radius: 8px; padding: 12px 16px; margin: 0 0 16px; }
+  .conclusion p { margin: 0 0 10px; }
+</style>
+</head>
+<body>
+<main>
+  <nav class="haut">
+    <a href="index.html">← Nos offres</a>
+    <a href="#h1">H1 Contrat</a><a href="#h2">H2 Salaire</a><a href="#h3">H3 Employeur</a><a href="#h4">H4 Niveau</a><a href="#h5">H5 Montant</a>
+    <a href="#conclusion">Conclusion</a><a href="#limites">Limites</a>
+  </nav>
+
+  <h1>Que sait vraiment un candidat en marketing avant de postuler ?</h1>
+  <p class="question">La transparence des offres d'emploi en marketing selon leur canal de publication : <b>France Travail</b>, <b>Welcome to the Jungle</b>, <b>Adzuna</b> et <b>La bonne alternance</b>.</p>
+  <p class="sous" id="intro">Chargement…</p>
+  <div id="erreur"></div>
+  <div class="chiffres" id="tuiles"></div>
+
+  <h2 id="h1">H1. Le contrat est-il indiqué ? <span id="b-h1"></span></h2>
+  <div class="grille">
+    <div class="carte"><p class="hyp"><b>Hypothèse</b> : la part d'annonces qui précisent le type de contrat dépend du canal.</p><div class="zone"><canvas id="g-h1"></canvas></div><p class="test" id="t-h1"></p></div>
+    <div class="carte"><h3>Ce qu'on lit</h3><p class="lecture" id="l-h1"></p><p class="note">Sur France Travail, le type de contrat est un champ obligatoire de l'annonce. La bonne alternance est exclue : toutes ses offres sont des alternances.</p></div>
+  </div>
+
+  <h2 id="h2">H2. Le salaire est-il affiché ? <span id="b-h2"></span></h2>
+  <div class="grille">
+    <div class="carte"><p class="hyp"><b>Hypothèse</b> : la part d'annonces qui affichent un salaire dépend du canal, <b>à niveau de poste égal</b>.</p><div class="zone"><canvas id="g-h2"></canvas></div><p class="test" id="t-h2"></p></div>
+    <div class="carte"><h3>À niveau égal</h3><table id="tab-h2"></table><p class="lecture" id="l-h2"></p></div>
+  </div>
+
+  <h2 id="h3">H3. Sait-on qui recrute ? <span id="b-h3"></span></h2>
+  <div class="grille">
+    <div class="carte"><p class="hyp"><b>H3a</b> : la part d'annonces qui nomment l'employeur dépend du canal.</p><div class="zone"><canvas id="g-h3a"></canvas></div><p class="test" id="t-h3a"></p><p class="lecture" id="l-h3a"></p></div>
+    <div class="carte"><p class="hyp"><b>H3b</b> : les annonces des cabinets de recrutement et agences d'intérim cachent plus souvent le salaire. <span id="b-h3b"></span></p><div class="zone"><canvas id="g-h3b"></canvas></div><p class="test" id="t-h3b"></p><p class="lecture" id="l-h3b"></p></div>
+  </div>
+
+  <h2 id="h4">H4. Le niveau du poste change-t-il la transparence ? <span id="b-h4"></span></h2>
+  <div class="grille">
+    <div class="carte"><p class="hyp"><b>Hypothèse</b> : le salaire est moins souvent affiché pour les postes à responsabilité (responsable, directeur).</p><div class="zone"><canvas id="g-h4"></canvas></div><p class="test" id="t-h4"></p></div>
+    <div class="carte"><h3>Ce qu'on lit</h3><p class="lecture" id="l-h4"></p><p class="note">Le niveau est lu dans l'intitulé, avec la même règle que le site du prof (directeur, puis responsable, puis assistant, puis chargé).</p></div>
+  </div>
+
+  <h2 id="h5">H5. Quand le salaire est affiché, est-il le même d'un canal à l'autre ? <span id="b-h5"></span></h2>
+  <div class="grille">
+    <div class="carte"><p class="hyp"><b>Hypothèse</b> : à niveau égal, le salaire affiché des CDI ne diffère pas selon le canal (afficher le salaire ne cache pas des salaires plus bas sur un site).</p><div class="zone"><canvas id="g-h5"></canvas></div><p class="note">Médiane du salaire brut annuel (milieu de la fourchette affichée), CDI seulement, canaux d'au moins 5 offres.</p></div>
+    <div class="carte defile"><h3>ANOVA et comparaisons deux à deux (Welch)</h3><table id="tab-h5"></table><p class="lecture" id="l-h5"></p></div>
+  </div>
+
+  <h2 id="conclusion">Conclusion : ce que ça veut dire pour un candidat</h2>
+  <div class="carte conclusion" id="txt-conclusion"></div>
+
+  <h2 id="limites">Méthode et limites</h2>
+  <div class="carte">
+    <ul class="limites">
+      <li><b>Base figée</b> : <code>data/analyse/transparence_base_2026-12-08.csv</code> (une ligne par annonce, avec les variables testées) et <code>data/analyse/transparence_resultats.json</code> (les résultats affichés ici). Les données ne bougent plus, même si le robot continue chaque jour.</li>
+      <li><b>Champ</b> : offres marketing relevées par notre robot le 08/12/2026 (Adzuna, La bonne alternance, France Travail via le robot du prof) et nos relevés Welcome to the Jungle à la main des 29/09 et 06/10/2026. Doublons, offres hors marketing et postes non salariés retirés.</li>
+      <li><b>Tests</b> : chi² d'indépendance avec V de Cramer (aucune case avec moins de 5 offres attendues, sauf une pour les chargés en H2) ; ANOVA avec test de Levene, puis tests de Welch avec correction de Bonferroni. Seuil de 5 %. La taille d'effet est lue avec les seuils de Cohen, qui dépendent du nombre de modalités.</li>
+      <li><b>Adzuna</b> : son API ne donne qu'un extrait de chaque annonce (environ 500 caractères). Un contrat écrit plus loin dans le texte nous échappe : le « contrat non précisé » est peut-être un peu surestimé. Le 29/09, en lisant les annonces en entier, on trouvait déjà 56 % de contrats non précisés.</li>
+      <li><b>La bonne alternance</b> : exclue de H1, H2, H3b, H4 et H5 (contrat toujours « alternance », salaire non relevé par notre robot).</li>
+      <li><b>Welcome to the Jungle</b> : 102 offres relevées sur trois listes choisies par nous (CDI, stages, alternances à Paris), deux mois plus tôt que les autres canaux.</li>
+      <li><b>Repérages automatiques</b> : le niveau est lu dans l'intitulé ; « cabinet ou intérim » est repéré par mots-clés dans le nom de l'entreprise (intérim, recrutement, Manpower, Adecco…). Des erreurs restent possibles : un échantillon est à vérifier à la main.</li>
+    </ul>
+  </div>
+  <footer>Groupe M1 Marketing Vente, IAE Clermont Auvergne. Données : France Travail (robot du prof, V. Favarin), The Adzuna API, La bonne alternance (API de l'État), Welcome to the Jungle (relevé à la main). Graphiques calculés dans votre navigateur à partir des fichiers de <code>data/analyse/</code>.</footer>
+</main>
+<script src="transparence.js"></script>
+</body>
+</html>
