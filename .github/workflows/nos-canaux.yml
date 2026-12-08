@@ -33,7 +33,7 @@ jobs:
         env:
           ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
           ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY || secrets.ADZUNA_APP_ID_SECRET }}   # les deux noms sont acceptés
-          LBA_API_KEY: ${{ secrets.LBA_API_KEY }}
+          LBA_API_KEY: ${{ secrets.LBA_API_KEY || secrets.LABONNEALTERNANCE_AD }}   # les deux noms sont acceptés
           FT_CLIENT_ID: ${{ secrets.FT_CLIENT_ID }}
           FT_CLIENT_SECRET: ${{ secrets.FT_CLIENT_SECRET }}
         run: python scripts/nos_canaux.py
