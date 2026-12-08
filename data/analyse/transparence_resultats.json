@@ -1,0 +1,445 @@
+{
+  "date_base": "2026-12-08",
+  "N": 1454,
+  "par_canal": [
+    {
+      "canal": "France Travail",
+      "n": 746
+    },
+    {
+      "canal": "Welcome to the Jungle",
+      "n": 102
+    },
+    {
+      "canal": "Adzuna",
+      "n": 498
+    },
+    {
+      "canal": "La bonne alternance",
+      "n": 108
+    }
+  ],
+  "H1": {
+    "titre": "Contrat indiqué",
+    "test": "chi2",
+    "N": 1346,
+    "chi2": 300.46,
+    "ddl": 2,
+    "p": 5.695841321271488E-66,
+    "V": 0.472,
+    "k": 1,
+    "cases_sous_5": "0/6",
+    "groupes": [
+      {
+        "groupe": "France Travail",
+        "n": 746,
+        "oui": 746,
+        "pct": 100.0
+      },
+      {
+        "groupe": "Welcome to the Jungle",
+        "n": 102,
+        "oui": 102,
+        "pct": 100.0
+      },
+      {
+        "groupe": "Adzuna",
+        "n": 498,
+        "oui": 342,
+        "pct": 68.7
+      }
+    ]
+  },
+  "H2": {
+    "titre": "Salaire affiché",
+    "test": "chi2",
+    "N": 1190,
+    "chi2": 19.0,
+    "ddl": 2,
+    "p": 7.501664162514069E-05,
+    "V": 0.126,
+    "k": 1,
+    "cases_sous_5": "0/6",
+    "groupes": [
+      {
+        "groupe": "France Travail",
+        "n": 746,
+        "oui": 257,
+        "pct": 34.5
+      },
+      {
+        "groupe": "Welcome to the Jungle",
+        "n": 102,
+        "oui": 27,
+        "pct": 26.5
+      },
+      {
+        "groupe": "Adzuna",
+        "n": 342,
+        "oui": 74,
+        "pct": 21.6
+      }
+    ]
+  },
+  "H2_niveaux": [
+    {
+      "titre": "Salaire affiché : assistant",
+      "test": "chi2",
+      "N": 362,
+      "chi2": 5.41,
+      "ddl": 2,
+      "p": 0.0667569135275269,
+      "V": 0.122,
+      "k": 1,
+      "cases_sous_5": "0/6",
+      "groupes": [
+        {
+          "groupe": "France Travail",
+          "n": 159,
+          "oui": 32,
+          "pct": 20.1
+        },
+        {
+          "groupe": "Welcome to the Jungle",
+          "n": 52,
+          "oui": 9,
+          "pct": 17.3
+        },
+        {
+          "groupe": "Adzuna",
+          "n": 151,
+          "oui": 16,
+          "pct": 10.6
+        }
+      ],
+      "niveau": "assistant"
+    },
+    {
+      "titre": "Salaire affiché : charge",
+      "test": "chi2",
+      "N": 220,
+      "chi2": 3.95,
+      "ddl": 2,
+      "p": 0.1386718803445398,
+      "V": 0.134,
+      "k": 1,
+      "cases_sous_5": "1/6",
+      "groupes": [
+        {
+          "groupe": "France Travail",
+          "n": 148,
+          "oui": 61,
+          "pct": 41.2
+        },
+        {
+          "groupe": "Welcome to the Jungle",
+          "n": 12,
+          "oui": 4,
+          "pct": 33.3
+        },
+        {
+          "groupe": "Adzuna",
+          "n": 60,
+          "oui": 16,
+          "pct": 26.7
+        }
+      ],
+      "niveau": "charge"
+    },
+    {
+      "titre": "Salaire affiché : responsable",
+      "test": "chi2",
+      "N": 493,
+      "chi2": 1.7,
+      "ddl": 2,
+      "p": 0.42689370191192977,
+      "V": 0.059,
+      "k": 1,
+      "cases_sous_5": "0/6",
+      "groupes": [
+        {
+          "groupe": "France Travail",
+          "n": 376,
+          "oui": 131,
+          "pct": 34.8
+        },
+        {
+          "groupe": "Welcome to the Jungle",
+          "n": 27,
+          "oui": 8,
+          "pct": 29.6
+        },
+        {
+          "groupe": "Adzuna",
+          "n": 90,
+          "oui": 37,
+          "pct": 41.1
+        }
+      ],
+      "niveau": "responsable"
+    }
+  ],
+  "H3a": {
+    "titre": "Employeur nommé",
+    "test": "chi2",
+    "N": 1454,
+    "chi2": 145.46,
+    "ddl": 3,
+    "p": 2.507120054338699E-31,
+    "V": 0.316,
+    "k": 1,
+    "cases_sous_5": "0/8",
+    "groupes": [
+      {
+        "groupe": "France Travail",
+        "n": 746,
+        "oui": 548,
+        "pct": 73.5
+      },
+      {
+        "groupe": "Welcome to the Jungle",
+        "n": 102,
+        "oui": 102,
+        "pct": 100.0
+      },
+      {
+        "groupe": "Adzuna",
+        "n": 498,
+        "oui": 473,
+        "pct": 95.0
+      },
+      {
+        "groupe": "La bonne alternance",
+        "n": 108,
+        "oui": 106,
+        "pct": 98.1
+      }
+    ]
+  },
+  "H3b": {
+    "titre": "Salaire affiché selon qui publie",
+    "test": "chi2",
+    "N": 1190,
+    "chi2": 53.4,
+    "ddl": 1,
+    "p": 2.7142175342337963E-13,
+    "V": 0.212,
+    "k": 1,
+    "cases_sous_5": "0/4",
+    "groupes": [
+      {
+        "groupe": "Employeur direct",
+        "n": 1019,
+        "oui": 266,
+        "pct": 26.1
+      },
+      {
+        "groupe": "Cabinet ou intérim",
+        "n": 171,
+        "oui": 92,
+        "pct": 53.8
+      }
+    ]
+  },
+  "H4": {
+    "titre": "Salaire affiché selon le niveau",
+    "test": "chi2",
+    "N": 1105,
+    "chi2": 50.37,
+    "ddl": 3,
+    "p": 6.668114411496716E-11,
+    "V": 0.214,
+    "k": 1,
+    "cases_sous_5": "0/8",
+    "groupes": [
+      {
+        "groupe": "assistant",
+        "n": 362,
+        "oui": 57,
+        "pct": 15.7
+      },
+      {
+        "groupe": "charge",
+        "n": 220,
+        "oui": 81,
+        "pct": 36.8
+      },
+      {
+        "groupe": "responsable",
+        "n": 493,
+        "oui": 176,
+        "pct": 35.7
+      },
+      {
+        "groupe": "directeur",
+        "n": 30,
+        "oui": 13,
+        "pct": 43.3
+      }
+    ]
+  },
+  "H5": [
+    {
+      "niveau": "tous",
+      "F": 0.66,
+      "ddl": "2; 220",
+      "p": 0.5167866242993611,
+      "eta2": 0.006,
+      "levene_F": 1.27,
+      "levene_p": 0.2839919706202627,
+      "seuil_bonferroni": 0.0167,
+      "comparaisons": [
+        {
+          "a": "France Travail",
+          "b": "Welcome to the Jungle",
+          "t": -1.69,
+          "ddl": 26.8,
+          "p": 0.10228140509132783,
+          "d": -0.27
+        },
+        {
+          "a": "France Travail",
+          "b": "Adzuna",
+          "t": -0.62,
+          "ddl": 115.0,
+          "p": 0.5344024327038139,
+          "d": -0.08
+        },
+        {
+          "a": "Welcome to the Jungle",
+          "b": "Adzuna",
+          "t": 1.16,
+          "ddl": 29.6,
+          "p": 0.2536815379536914,
+          "d": 0.32
+        }
+      ],
+      "groupes": [
+        {
+          "groupe": "France Travail",
+          "n": 163,
+          "moyenne": 44461.0,
+          "mediane": 41000.0,
+          "q1": 32000.0,
+          "q3": 51000.0
+        },
+        {
+          "groupe": "Welcome to the Jungle",
+          "n": 16,
+          "moyenne": 50281.0,
+          "mediane": 50000.0,
+          "q1": 40500.0,
+          "q3": 60000.0
+        },
+        {
+          "groupe": "Adzuna",
+          "n": 44,
+          "moyenne": 46114.0,
+          "mediane": 43250.0,
+          "q1": 36000.0,
+          "q3": 52500.0
+        }
+      ]
+    },
+    {
+      "niveau": "charge",
+      "F": 0.21,
+      "ddl": "1; 53",
+      "p": 0.6479761052175362,
+      "eta2": 0.004,
+      "levene_F": 0.83,
+      "levene_p": 0.36637377867175025,
+      "seuil_bonferroni": 0.05,
+      "comparaisons": [
+        {
+          "a": "France Travail",
+          "b": "Adzuna",
+          "t": 0.88,
+          "ddl": 50.9,
+          "p": 0.3850638212959555,
+          "d": 0.15
+        }
+      ],
+      "groupes": [
+        {
+          "groupe": "France Travail",
+          "n": 44,
+          "moyenne": 38626.0,
+          "mediane": 34233.0,
+          "q1": 28000.0,
+          "q3": 40000.0
+        },
+        {
+          "groupe": "Adzuna",
+          "n": 11,
+          "moyenne": 34273.0,
+          "mediane": 32000.0,
+          "q1": 30000.0,
+          "q3": 40000.0
+        }
+      ]
+    },
+    {
+      "niveau": "responsable",
+      "F": 4.05,
+      "ddl": "2; 119",
+      "p": 0.01996933981798637,
+      "eta2": 0.064,
+      "levene_F": 0.16,
+      "levene_p": 0.8522434588819177,
+      "seuil_bonferroni": 0.0167,
+      "comparaisons": [
+        {
+          "a": "France Travail",
+          "b": "Welcome to the Jungle",
+          "t": -2.77,
+          "ddl": 7.1,
+          "p": 0.027261196595339002,
+          "d": -1.04
+        },
+        {
+          "a": "France Travail",
+          "b": "Adzuna",
+          "t": -1.3,
+          "ddl": 45.6,
+          "p": 0.19951525682193505,
+          "d": -0.28
+        },
+        {
+          "a": "Welcome to the Jungle",
+          "b": "Adzuna",
+          "t": 1.91,
+          "ddl": 9.3,
+          "p": 0.08809837302150231,
+          "d": 0.82
+        }
+      ],
+      "groupes": [
+        {
+          "groupe": "France Travail",
+          "n": 88,
+          "moyenne": 45698.0,
+          "mediane": 45000.0,
+          "q1": 37500.0,
+          "q3": 55000.0
+        },
+        {
+          "groupe": "Welcome to the Jungle",
+          "n": 7,
+          "moyenne": 58286.0,
+          "mediane": 60000.0,
+          "q1": 50000.0,
+          "q3": 68000.0
+        },
+        {
+          "groupe": "Adzuna",
+          "n": 27,
+          "moyenne": 49000.0,
+          "mediane": 46500.0,
+          "q1": 41500.0,
+          "q3": 57500.0
+        }
+      ]
+    }
+  ]
+}
