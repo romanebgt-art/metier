@@ -245,7 +245,56 @@ def france_travail(verifier=False):
     return sortie
 
 
-CANAUX = {"adzuna": adzuna, "lba": lba, "francetravail": france_travail}
+# ---------------------------------------------------------------- France Travail, en attendant notre accès à l'API
+# Le robot du prof (dépôt VincentFavarin/metier, public) publie chaque matin data/resume.json : les offres
+# France Travail actives de ses codes ROME. On en garde les codes marketing et digital (ROMES_MARKETING).
+PROF_RESUME = "https://raw.githubusercontent.com/VincentFavarin/metier/main/data/resume.json"
+PROF_CONTRAT = {"CDI": "CDI", "DDI": "CDI", "DIN": "CDI", "CDD": "CDD", "MIS": "Intérim", "SAI": "Saisonnier",
+                "LIB": "Indépendant (non salarié)", "FRA": "Indépendant (non salarié)", "CCE": "Indépendant (non salarié)"}
+
+
+def ft_prof(verifier=False):
+    try:
+        r = requests.get(PROF_RESUME, timeout=DELAI)
+        r.raise_for_status()
+        donnees = r.json()
+    except Exception:                     # sinon, la copie faite par sync-prof dans notre dépôt
+        donnees = json.loads((RACINE / "data" / "resume.json").read_text(encoding="utf-8"))
+    print(f"francetravail  données du robot du prof du {donnees.get('date')}")
+    sortie = []
+    for o in donnees.get("offres", []):
+        if o.get("rome") not in ROMES_MARKETING:
+            continue
+        nat = o.get("nature") or ""
+        contrat = "Alternance" if nat in ("apprentissage", "professionnalisation") else \
+            "Indépendant (non salarié)" if nat == "non_salarie" else \
+            contrat_par_intitule(o.get("intitule")) or PROF_CONTRAT.get(o.get("contrat")) or "non précisé"
+        smin, smax = o.get("smin"), o.get("smax")        # déjà en brut annuel chez le prof
+        if smin is not None and smax is None:
+            smax = smin
+        ville = re.sub(r"^\s*(\d{2}|2A|2B)\s*-\s*", "", o.get("lieu") or "").strip()
+        dep = o.get("dep") or ""
+        lieu = f"{ville}, {dep}" if ville and dep else ville or dep
+        if dep == "63":
+            lieu += " (Puy-de-Dôme)"
+        sortie.append(offre("France Travail", f"Robot du prof : France Travail, ROME {o.get('rome')} (données du {donnees.get('date')})",
+                            o.get("intitule"), o.get("entreprise"), lieu, contrat, o.get("url"),
+                            smin, smax, "an" if smin is not None else "", stexte=o.get("salaire") or "",
+                            secteur=o.get("secteur") or "", teletravail="oui" if o.get("teletravail") else ""))
+    return sortie
+
+
+def france_travail_ou_prof(verifier=False):
+    """Notre accès à l'API France Travail d'abord ; s'il est refusé ou absent, les offres du robot du prof."""
+    try:
+        lot = france_travail(verifier)
+    except Exception as e:
+        print(f"francetravail  API refusée ({str(e)[:120]}) : on prend les offres du robot du prof")
+        lot = None
+    return lot if lot is not None else ft_prof(verifier)
+
+
+CANAUX = {"adzuna": adzuna, "lba": lba, "francetravail": france_travail_ou_prof}
 
 
 # ---------------------------------------------------------------- nettoyage, comme à la main
