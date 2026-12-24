@@ -113,17 +113,31 @@ def adzuna_salaire(smin, smax, contrat):
     return round(min(vals)), round(max(vals)), "an"
 
 
+def adzuna_page(url, params):
+    """Adzuna répond parfois 503 (« temporairement indisponible ») : trois essais espacés avant d'abandonner."""
+    for essai in range(3):
+        r = requests.get(url, timeout=DELAI, params=params)
+        if r.status_code < 500:
+            break
+        time.sleep(20 * (essai + 1))
+    r.raise_for_status()
+    return r.json().get("results", [])
+
+
 def adzuna(verifier=False):
-    cid, cle = os.getenv("ADZUNA_APP_ID"), os.getenv("ADZUNA_APP_KEY")
+    cid, cle = (os.getenv("ADZUNA_APP_ID") or "").strip(), (os.getenv("ADZUNA_APP_KEY") or "").strip()
     if not cid or not cle:
         return None
     sortie = []
     for libelle, params, pages in ADZUNA_RECHERCHES:
         for p in range(1, (1 if verifier else pages) + 1):
-            r = requests.get(ADZUNA_URL.format(page=p), timeout=DELAI, params=dict(
-                params, app_id=cid, app_key=cle, results_per_page=50, max_days_old=31))
-            r.raise_for_status()
-            lot = r.json().get("results", [])
+            try:
+                lot = adzuna_page(ADZUNA_URL.format(page=p), dict(params, app_id=cid, app_key=cle, results_per_page=50, max_days_old=31))
+            except requests.HTTPError:
+                if not sortie:          # rien du tout : le canal est en échec
+                    raise
+                print(f"adzuna         page {p} indisponible : on garde les {len(sortie)} offres déjà lues")
+                break
             for o in lot:
                 titre = o.get("title", "")
                 texte = f"{titre} {o.get('description', '')}"
