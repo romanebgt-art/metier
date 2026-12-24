@@ -6,7 +6,10 @@ name: sync-prof
 
 on:
   schedule:
-    - cron: "30 6 * * *"      # 6 h 30 UTC = 8 h 30 à Paris l'hiver, 7 h 30 l'été (après le robot du prof)
+    # Trois essais par jour, car GitHub saute parfois un lancement programmé ; s'il n'y a rien de nouveau, il ne fait rien.
+    - cron: "30 6 * * *"      # 6 h 30 UTC = 7 h 30 à Paris l'hiver (après le robot du prof)
+    - cron: "30 12 * * *"     # 13 h 30 à Paris
+    - cron: "30 18 * * *"     # 19 h 30 à Paris
   workflow_dispatch:          # bouton « Run workflow » pour lancer à la main
 
 permissions:

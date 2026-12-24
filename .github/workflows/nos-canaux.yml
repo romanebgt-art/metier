@@ -7,7 +7,11 @@ name: nos-canaux
 
 on:
   schedule:
-    - cron: "15 6 * * *"      # 6 h 15 UTC = 7 h 15 à Paris l'hiver ; GitHub peut retarder de quelques heures
+    # GitHub retarde, et parfois saute, les lancements programmés (12 et 13/12/2026 sautés) :
+    # trois essais par jour ; dès qu'un a réussi, les suivants s'arrêtent tout de suite (voir plus bas).
+    - cron: "15 6 * * *"      # 6 h 15 UTC = 7 h 15 à Paris l'hiver
+    - cron: "15 12 * * *"     # 13 h 15 à Paris
+    - cron: "15 18 * * *"     # 19 h 15 à Paris
   workflow_dispatch:          # bouton « Run workflow » pour lancer à la main
 
 permissions:
@@ -36,7 +40,13 @@ jobs:
           LBA_API_KEY: ${{ secrets.LBA_API_KEY || secrets.LABONNEALTERNANCE_AD }}   # les deux noms sont acceptés
           FT_CLIENT_ID: ${{ secrets.FT_CLIENT_ID }}
           FT_CLIENT_SECRET: ${{ secrets.FT_CLIENT_SECRET }}
-        run: python scripts/nos_canaux.py
+        run: |
+          # Lancement programmé alors que les offres du jour sont déjà là : rien à refaire.
+          if [ "${{ github.event_name }}" = "schedule" ] && [ -f "data/auto/offres_finales_$(date -u +%Y-%m-%d).csv" ]; then
+            echo "Offres du jour déjà collectées : rien à faire."
+            exit 0
+          fi
+          python scripts/nos_canaux.py
 
       - name: Enregistrer les offres du jour (commit + push)
         if: always()              # même si un canal a échoué, on garde ceux qui ont répondu
