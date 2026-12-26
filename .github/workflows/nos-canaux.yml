@@ -41,10 +41,11 @@ jobs:
           FT_CLIENT_ID: ${{ secrets.FT_CLIENT_ID }}
           FT_CLIENT_SECRET: ${{ secrets.FT_CLIENT_SECRET }}
         run: |
-          # Lancement programmé alors que les offres du jour sont déjà là (Adzuna compris) : rien à refaire.
-          # S'il manque Adzuna (panne de leur côté), on relance : les canaux déjà collectés sont remplacés, pas perdus.
+          # Lancement programmé alors que les offres du jour sont déjà là, tous canaux compris : rien à refaire.
+          # S'il manque un canal (panne de leur côté), on relance : les canaux déjà collectés sont gardés.
           F="data/auto/offres_finales_$(date -u +%Y-%m-%d).csv"
-          if [ "${{ github.event_name }}" = "schedule" ] && [ -f "$F" ] && grep -q '^Adzuna,' "$F"; then
+          if [ "${{ github.event_name }}" = "schedule" ] && [ -f "$F" ] && grep -q '^Adzuna,' "$F" \
+             && grep -q '^La bonne alternance,' "$F" && grep -q '^France Travail,' "$F"; then
             echo "Offres du jour déjà collectées : rien à faire."
             exit 0
           fi
