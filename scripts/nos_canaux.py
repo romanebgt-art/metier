@@ -167,12 +167,30 @@ def lba(verifier=False):
     cle = os.getenv("LBA_API_KEY")
     if not cle:
         return None
-    sortie, vus = [], set()
-    for code in (ROMES_MARKETING[:1] if verifier else ROMES_MARKETING):
-        r = requests.get(LBA_URL, params={"romes": code}, timeout=DELAI,
-                         headers={"Authorization": f"Bearer {cle}"})
-        r.raise_for_status()
-        for o in r.json().get("jobs", []):
+    sortie, vus, rates = [], set(), []
+    codes = ROMES_MARKETING[:1] if verifier else ROMES_MARKETING
+    for code in codes:
+        # Panne passagère (délai dépassé, 429, 5xx) : trois essais ; un métier raté ne fait plus perdre les autres.
+        jobs, erreur = None, ""
+        for essai in range(3):
+            try:
+                r = requests.get(LBA_URL, params={"romes": code}, timeout=DELAI,
+                                 headers={"Authorization": f"Bearer {cle.strip()}"})
+                if r.status_code in (401, 403):      # clé refusée ou expirée : inutile d'insister
+                    raise RuntimeError(f"clé refusée ({r.status_code}) : {r.text[:200]}")
+                r.raise_for_status()
+                jobs = r.json().get("jobs", [])
+                break
+            except (requests.RequestException, ValueError) as e:
+                erreur = str(e)[:200]
+                time.sleep(10 * (essai + 1))
+        if jobs is None:
+            rates.append(code)
+            print(f"lba            ROME {code} indisponible : {erreur}")
+            if len(rates) == len(codes) or (len(rates) >= 3 and not sortie):
+                raise RuntimeError(f"API indisponible ({erreur})")
+            continue
+        for o in jobs:
             ident = (o.get("identifier") or {}).get("id")
             if ident in vus:             # une offre peut avoir plusieurs codes ROME
                 continue
